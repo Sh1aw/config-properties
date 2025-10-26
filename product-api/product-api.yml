@@ -29,3 +29,44 @@ resilience4j:
         limit-for-period: 10
         limit-refresh-period: 5s
         timeout-duration: 5s
+  circuitbreaker:
+    instances:
+      discountApiCircuitBreaker:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000ms
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+  retry:
+    configs:
+      default:
+        maxAttempts: 2
+        waitDuration: 5s
+        retryExceptions:
+          - java.util.concurrent.TimeoutException
+    instances:
+      discountApiRetry:
+        maxAttempts: 3
+        waitDuration: 10s
+        retryExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.io.IOException
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+  bulkhead:
+    configs:
+      default:
+        queueCapacity: 5
+    instances:
+      discountApiBulkhead:
+        maxConcurrentCalls: 2
+        maxWaitDuration: 100ms
+        queueCapacity: 10
+feign:
+  client:
+    config:
+      discount-api:
+        connectTimeout: 5000
+        readTimeout: 8000
